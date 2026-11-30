@@ -58,9 +58,10 @@ enterprise-network-optimization/
 2. Red base (v1) — terminada.
 3. Auditoría con Claude Code de `configurations/v1/` — terminada
    (`docs/auditoria-v1.md` y `docs/comparacion-auditoria-v1.md`).
-4. Red optimizada (v2) y validación — en curso (bloques 1 a 8 de la v2 terminados; falta
-   exportar la v2 en IPv4 y el bloque 9, IPv6).
-5. Documentación final (README con comparación antes/después y uso de IA).
+4. Red optimizada (v2) y validación — v2 en IPv4 terminada, validada y exportada
+   (bloques 1 a 8 y fases A a E). Bloque 9 (IPv6) y fase F: pendiente, siguiente
+   versión (decisión de Karla del 2026-11-30). DIS-01 sigue abierto.
+5. Documentación final (README con comparación antes/después y uso de IA) — siguiente.
 
 ## Diseño de la red
 
@@ -164,7 +165,8 @@ Detalle de las opciones en `docs/uso-de-ia.md`.
 ### Grupo 1 (diseño y pruebas)
 
 - **Alcance (D1):** se corrigen los 21 hallazgos. IPv6 (DIS-01) es el último paso, y
-  solo cuando IPv4 esté validado.
+  solo cuando IPv4 esté validado. Ajuste del 2026-11-30: DIS-01 (IPv6) queda para la
+  siguiente versión; esta versión corrige 20 de 21 hallazgos.
 - **IPv6 (D2):** implementación completa según los prefijos del diseño, con ACLs IPv6
   equivalentes a las de IPv4 (incluido el acceso a las VTY), para que no se pueda
   saltar el aislamiento por IPv6. Las ACLs IPv6 deben permitir el descubrimiento de
@@ -291,6 +293,16 @@ Se actualiza al cerrar cada bloque de `docs/plan-v2.md`.
 - Limitación de Packet Tracer (bloque 2): en los ISR4331 no existe
   `show interfaces description`. Las descripciones de los routers se verifican con
   `show running-config | include interface|description`.
+- Limitación de Packet Tracer (fase E, 2026-11-30): en el 2960 tampoco existe
+  `show interfaces description` (Invalid input, y `show interfaces ?` no la lista;
+  comprobado en SW-SUC). En los switches, las descripciones se verifican con el export de
+  la running-config y, en la CLI, con la columna Name de `show interfaces status`, que
+  corta el texto a 18 caracteres.
+- Limitación de Packet Tracer (fase E, 2026-11-30): en el 2960, el Port-channel no acepta
+  `switchport` en `show interfaces` (Invalid input con `po1` y con `port-channel 1`;
+  comprobado en SW-HQ-2). `show interfaces port-channel 1` sin `switchport` sí funciona.
+  La vista de la CLI del trunk del Po1 es `show interfaces trunk`, o
+  `show interfaces <miembro> switchport` sobre Fa0/1 o Fa0/2.
 - NTP en Packet Tracer (bloque 2): el 2960 funciona como cliente NTP. La sincronización
   se pierde y se recupera sola, sin cambios de configuración; comprobar
   `show ntp associations` antes de usar la hora como evidencia.
@@ -381,7 +393,8 @@ Se actualiza al cerrar cada bloque de `docs/plan-v2.md`.
   SW-HQ-2 apareció reiniciado (.INIT., stratum 16) y volvió a sincronizar solo, con la
   ACL aplicada.
 - Limitación de Packet Tracer (pruebas finales de la v2): `terminal length 0` no existe en
-  el ISR4331 (Invalid input en `length`); en el 2960 no se ha probado. Las salidas largas
+  el ISR4331 ni en el 2960 (Invalid input en `length`; en el 2960, comprobado en SW-SUC
+  en la fase E, 2026-11-30). Las salidas largas
   se completan con la barra espaciadora en `--More--`.
 - Pruebas finales de la v2 en IPv4 (2026-11-25): fases A a D completas y con evidencia
   (`tests/v2-dhcp-pcs.txt`, `tests/v2-ping.txt`, `tests/v2-dns-web.txt` y
@@ -395,11 +408,20 @@ Se actualiza al cerrar cada bloque de `docs/plan-v2.md`.
   Config (`configurations/v2/<equipo>.txt`), que la fase E (`tests/v2-config-show.txt`)
   cita en vez de un `show running-config` (cambio decidido por Karla el 2026-11-29). Si la fase E
   obliga a corregir algo, se vuelve a exportar ese equipo. Después, el bloque 9 (IPv6).
-- Fase E y exportación (en curso, 2026-11-29): R-HQ y R-SUC listos (guardados,
-  exportados en `configurations/v2/` y con su evidencia en `tests/v2-config-show.txt`).
-  Pendientes: SW-SUC, SW-HQ-2, SW-HQ-1 y SRV-TI; la decisión del banner (R-HQ tiene dos
-  espacios al principio y R-SUC uno; Karla se inclina por dejarlo como diferencia de
-  forma) y la entrada de `docs/uso-de-ia.md`.
+- Fase E y exportación (2026-11-29 y 2026-11-30): terminadas. Los cinco equipos de red
+  están guardados y exportados en `configurations/v2/`, y la evidencia de la fase E de los
+  cinco equipos y de SRV-TI está en `tests/v2-config-show.txt` (SYSLOG con mensajes de
+  las cinco IPs en `evidence/v2-final-e-op01-srv-ti-syslog.png`; Services con las
+  capturas de la fase C). Banner: diferencia de forma aceptada por Karla (ver
+  "Candidatos a mejora futura").
+- Observación (fase E): los mensajes de arranque de los switches (al abrir el `.pkt`)
+  cuentan como enviados en su `show logging`, pero no llegaron a SRV-TI (deducción de
+  Karla: se enviaron antes de que la red estuviera lista). Para comprobar el syslog de un
+  switch, generar un mensaje con `configure terminal` y `end`.
+- Bloque 9 (IPv6) y fase F: pendiente, siguiente versión (decisión de Karla del
+  2026-11-30). Se retoman después de la fase 5. DIS-01 sigue abierto: es el único de los
+  21 hallazgos sin corregir en esta versión.
+- Siguiente: fase 5 (documentación final).
 
 ## Candidatos a mejora futura (para la fase 5)
 
@@ -411,6 +433,10 @@ documentación final.
   los dos y, en FTP, el usuario `cisco` (contraseña `cisco`, permisos RWDNL). Mejora:
   borrar el usuario y los archivos. Karla decidió no cambiarlo durante la validación
   (`tests/v2-dns-web.txt`).
+- Banner de R-HQ (fase E, 2026-11-30): empieza con dos espacios después del delimitador;
+  los otros cuatro equipos, con uno. El texto es el mismo y cumple la D12. Karla decidió
+  dejarlo como diferencia de forma (opción a) y no cambiar la configuración durante la
+  validación (`tests/v2-config-show.txt`). Mejora: igualarlo con un espacio.
 
 ## Incidentes encontrados durante la construcción (para el Proyecto 2)
 

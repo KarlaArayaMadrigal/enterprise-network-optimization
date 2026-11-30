@@ -433,7 +433,10 @@ de inmediato; la definición de la ACL puede quedar para corregirla.
 
 ---
 
-## Bloque 9 — IPv6 (D2): esquema
+## Bloque 9 — IPv6 (D2): esquema — pendiente, siguiente versión
+
+**Pendiente, siguiente versión** (decisión de Karla del 2026-11-30). El contenido de
+este bloque no cambia.
 
 Se detalla cuando IPv4 esté validado, después de decidir el método de asignación (SLAAC
 o DHCPv6 sin estado) y las IPv6 fijas de SRV-TI y PC-TI. Contenido previsto:

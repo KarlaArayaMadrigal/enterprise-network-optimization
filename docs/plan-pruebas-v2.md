@@ -200,14 +200,17 @@ Las filas que piden `show running-config` se comprueban con el archivo exportado
 | SW-06 | `show cdp interface` en SW-HQ-2 Fa0/12 | El puerto no aparece |
 | RT-01 | `show ip protocols` | Pasivas por defecto, salvo G0/0/1 |
 | RT-02 | `show ip ospf interface G0/0/1` y `show ip ospf neighbor` | Autenticación message-digest y vecino en FULL |
-| DIS-01 | Fase F (bloque 9) | Pendiente |
+| DIS-01 | Fase F (bloque 9) | Pendiente, siguiente versión |
 | OP-01 | `show ntp status`, `show logging` y la pestaña SYSLOG de SRV-TI | Sincronizado con 10.10.30.10, marcas de tiempo y mensajes de los 5 equipos |
-| OP-02 | Switches: `show interfaces description`. Routers: `show running-config \| include interface\|description` (el ISR4331 no tiene `show interfaces description`, limitación del bloque 2) | Descripciones en todas las interfaces en uso |
+| OP-02 | Switches: el export de `configurations/v2/` y, como vista de la CLI, `show interfaces status` (columna Name, cortada a 18 caracteres; el 2960 no tiene `show interfaces description`, limitación comprobada en la fase E). Routers: `show running-config \| include interface\|description` (el ISR4331 no tiene `show interfaces description`, limitación del bloque 2) | Descripciones en todas las interfaces en uso |
 | OP-03 | `show running-config` en SW-HQ-1 | Búsqueda de nombres desactivada |
 | OP-04 | Captura de la pestaña Services de SRV-TI | HTTPS apagado y sin archivos de ejemplo |
 | INFO-01 | `show running-config \| section line vty` en los 5 equipos (si Packet Tracer no acepta `section`, `show running-config` completa). `show line` no existe en el 2960 y, en el ISR4331, la columna AccI no muestra la `access-class` (limitación del bloque 7) | Todas las líneas VTY con la misma configuración |
 
-## Fase F — IPv6 (bloque 9)
+## Fase F — IPv6 (bloque 9) — pendiente, siguiente versión
+
+**Pendiente, siguiente versión** (decisión de Karla del 2026-11-30). El contenido de
+esta fase no cambia.
 
 Se define cuando se detalle el bloque 9 de `docs/plan-v2.md`. Repetirá en IPv6 las
 pruebas de conectividad de la fase B (incluidos los fallos esperados de Invitados) y el
