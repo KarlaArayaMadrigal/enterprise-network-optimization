@@ -391,9 +391,15 @@ Se actualiza al cerrar cada bloque de `docs/plan-v2.md`.
   intento del navegador dio "Host Name Unresolved" y el segundo cargó; en la C4.3 cargó
   al primer intento. Investigarlo en modo Simulation queda como opcional para el final.
 - Siguiente (decidido por Karla el 2026-11-25): fase E junto con la exportación. En cada
-  equipo, `copy running-config startup-config` y un solo `show running-config`, que sirve
-  para la fase E (`tests/v2-config-show.txt`) y para `configurations/v2/`. Si la fase E
+  equipo, `copy running-config startup-config` y Export de la Running Config en la pestaña
+  Config (`configurations/v2/<equipo>.txt`), que la fase E (`tests/v2-config-show.txt`)
+  cita en vez de un `show running-config` (cambio decidido por Karla el 2026-11-29). Si la fase E
   obliga a corregir algo, se vuelve a exportar ese equipo. Después, el bloque 9 (IPv6).
+- Fase E y exportación (en curso, 2026-11-29): R-HQ y R-SUC listos (guardados,
+  exportados en `configurations/v2/` y con su evidencia en `tests/v2-config-show.txt`).
+  Pendientes: SW-SUC, SW-HQ-2, SW-HQ-1 y SRV-TI; la decisión del banner (R-HQ tiene dos
+  espacios al principio y R-SUC uno; Karla se inclina por dejarlo como diferencia de
+  forma) y la entrada de `docs/uso-de-ia.md`.
 
 ## Candidatos a mejora futura (para la fase 5)
 

@@ -462,7 +462,9 @@ sobre la v2 en IPv4. 2. Exportación de las cinco running-config y commit. 3. Bl
 1. **Después de las fases A a E**, cuando IPv4 esté completo y validado:
    - Guardar la configuración en cada equipo.
    - Exportar las cinco running-config completas, sin omitir nada (D9), con el mismo
-     método que en la v1.
+     método que en la v1: Export de la Running Config en la pestaña Config de cada
+     equipo, guardada como `configurations/v2/<equipo>.txt`. En la fase E, las filas que
+     piden `show running-config` citan ese archivo (decidido por Karla el 2026-11-29).
    - Hacer commit.
    - Así queda la v2 en IPv4 aunque el bloque 9 se retrase.
 2. **Al terminar el bloque 9:** volver a exportar los dos routers (los switches no

@@ -180,6 +180,9 @@ Salidas de los comandos `show` que demuestran que cada hallazgo de
 `docs/auditoria-v1.md` quedó corregido. Son la comparación del antes y el después para
 el README.
 
+Las filas que piden `show running-config` se comprueban con el archivo exportado en
+`configurations/v2/`.
+
 | Hallazgo | Comando o prueba en la v2 | Resultado esperado |
 |---|---|---|
 | SEC-01 | `show ip ssh` y fases D1 y D2 | SSH 2.0 y Telnet rechazado |

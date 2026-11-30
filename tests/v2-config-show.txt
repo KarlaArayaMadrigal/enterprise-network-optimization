@@ -1,0 +1,664 @@
+Fase E del plan de pruebas v2 (docs/plan-pruebas-v2.md): evidencia de configuración por hallazgo
+Fecha: 2026-11-29
+Salidas obtenidas por Karla en Packet Tracer y transcritas tal como las entregó.
+Las filas que piden show running-config citan configurations/v2/<equipo>.txt
+(Export de la Running Config, decidido por Karla el 2026-11-29).
+Las horas son las del reloj de la simulación (show clock, UTC, sincronizado con SRV-TI
+por NTP).
+
+=== R-HQ ===
+
+--- show clock y show ntp status (OP-01) ---
+
+R-HQ#show clock
+10:4:5.52 UTC Fri Nov 13 2026
+R-HQ#   show ntp status
+Clock is synchronized, stratum 2, reference is 10.10.30.10
+nominal freq is 250.0000 Hz, actual freq is 249.9990 Hz, precision is 2**24
+reference time is EE733A91.000000BB (10:4:1.187 UTC Fri Nov 13 2026)
+clock offset is 4.00 msec, root delay is 0.00  msec
+root dispersion is 10.71 msec, peer dispersion is 0.12 msec.
+loopfilter state is 'CTRL' (Normal Controlled Loop), drift is - 0.000001193 s/s system poll interval is 4, last update was 6 sec ago.
+R-HQ#
+
+--- Salida y entrada por consola: banner y usuario (SEC-04, SEC-05) ---
+
+R-HQ#exit
+
+
+
+
+
+
+
+
+
+R-HQ con0 is now available
+
+
+
+
+
+
+Press RETURN to get started.
+
+
+
+
+
+
+
+
+
+
+
+  Acceso restringido a personal autorizado. Toda actividad puede ser registrada.
+
+User Access Verification
+
+Username: karaya
+Password:
+
+R-HQ#
+
+--- copy running-config startup-config ---
+
+R-HQ#copy running-config startup-config
+Destination filename [startup-config]?
+Building configuration...
+[OK]
+R-HQ#
+
+--- Export de la Running Config (pestaña Config) ---
+
+configurations/v2/R-HQ.txt
+
+--- show ip ssh (SEC-01) ---
+
+R-HQ#show ip ssh
+SSH Enabled - version 2.0
+Authentication timeout: 120 secs; Authentication retries: 3
+
+--- show ip protocols (RT-01) ---
+
+R-HQ#   show ip protocols
+
+Routing Protocol is "ospf 1"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID 1.1.1.1
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+    10.10.10.0 0.0.0.255 area 0
+    10.10.20.0 0.0.0.255 area 0
+    10.10.30.0 0.0.0.255 area 0
+    10.10.40.0 0.0.0.255 area 0
+    10.10.99.0 0.0.0.255 area 0
+    10.255.255.0 0.0.0.3 area 0
+  Passive Interface(s):
+    GigabitEthernet0/0/0
+    GigabitEthernet0/0/2
+    GigabitEthernet0/0/0.10
+    GigabitEthernet0/0/0.20
+    GigabitEthernet0/0/0.30
+    GigabitEthernet0/0/0.40
+    GigabitEthernet0/0/0.99
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+    1.1.1.1              110      00:11:51
+    2.2.2.2              110      00:11:51
+  Distance: (default is 110)
+
+--- show ip ospf interface GigabitEthernet0/0/1 y show ip ospf neighbor (RT-02) ---
+
+R-HQ#  show ip ospf interface GigabitEthernet0/0/1
+
+GigabitEthernet0/0/1 is up, line protocol is up
+  Internet address is 10.255.255.1/30, Area 0
+  Process ID 1, Router ID 1.1.1.1, Network Type BROADCAST, Cost: 1
+  Transmit Delay is 1 sec, State BDR, Priority 1
+  Designated Router (ID) 2.2.2.2, Interface address 10.255.255.2
+  Backup Designated Router (ID) 1.1.1.1, Interface address 10.255.255.1
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+    Hello due in 00:00:05
+  Index 1/1, flood queue length 0
+  Next 0x0(0)/0x0(0)
+  Last flood scan length is 1, maximum is 1
+  Last flood scan time is 0 msec, maximum is 0 msec
+  Neighbor Count is 1, Adjacent neighbor count is 1
+    Adjacent with neighbor 2.2.2.2  (Designated Router)
+  Suppress hello for 0 neighbor(s)
+  Message digest authentication enabled
+    Youngest key id is 1
+R-HQ#   show ip ospf neighbor
+
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           1   FULL/DR         00:00:35    10.255.255.2    GigabitEthernet0/0/1
+
+--- show logging (OP-01) ---
+
+R-HQ#show logging
+Syslog logging: enabled (0 messages dropped, 0 messages rate-limited,
+          0 flushes, 0 overruns, xml disabled, filtering disabled)
+
+No Active Message Discriminator.
+
+
+No Inactive Message Discriminator.
+
+
+    Console logging: level debugging, 9 messages logged, xml disabled,
+          filtering disabled
+    Monitor logging: level debugging, 9 messages logged, xml disabled,
+          filtering disabled
+    Buffer logging:  level debugging, 0 messages logged, xml disabled,
+          filtering disabled
+
+    Logging Exception size (4096 bytes)
+    Count and timestamp logging messages: disabled
+    Persistent logging: disabled
+
+No active filter modules.
+
+ESM: 0 messages dropped
+    Trap logging: level debugging, 9 message lines logged
+        Logging to 10.10.30.10  (udp port 514,  audit disabled,
+             authentication disabled, encryption disabled, link up),
+             9 message lines logged,
+             0 message lines rate-limited,
+             0 message lines dropped-by-MD,
+             xml disabled, sequence number disabled
+             filtering disabled
+
+Log Buffer (4096 bytes):
+
+
+*Nov 13, 10:03:13.033:  %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 10.10.30.10 port 514 started - CLI initiated
+
+*Nov 13, 10:03:13.033:  %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 10.10.30.10 port 514 started - CLI initiated
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/1, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/1, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0.10, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0.10, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0.20, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0.20, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0.30, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0.30, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0.40, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0.40, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0.99, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0.99, changed state to up
+
+*Nov 13, 10:03:52.033: 10:03:52: %OSPF-5-ADJCHG: Process 1, Nbr 2.2.2.2 on GigabitEthernet0/0/1 from LOADING to FULL, Loading Done
+
+*Nov 13, 10:03:52.033: 10:03:52: %OSPF-5-ADJCHG: Process 1, Nbr 2.2.2.2 on GigabitEthernet0/0/1 from LOADING to FULL, Loading Done
+R-HQ#
+
+--- show access-lists (SEG-01, SEG-02) ---
+
+R-HQ#  show access-lists
+Standard IP access list ACL-VTY
+    10 permit 10.10.30.0 0.0.0.255
+    20 deny any
+Extended IP access list ACL-GESTION
+    10 permit ip 10.10.30.0 0.0.0.255 any (92 match(es))
+    20 permit ip 10.255.255.0 0.0.0.3 any
+    30 deny ip any any
+Extended IP access list ACL-INVITADOS
+    10 permit udp any eq bootpc any eq bootps (2 match(es))
+    20 permit icmp any host 10.10.40.1 echo
+    30 permit udp any host 10.10.30.10 eq domain
+    40 deny ip any any
+
+R-HQ#
+
+--- show version ---
+
+R-HQ#show version
+Cisco IOS XE Software, Version 03.16.05.S - Extended Support Release
+Cisco IOS Software, ISR Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version Version 15.5 (3)S5, RELEASE SOFTWARE (fc2)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2017 by Cisco Systems, Inc.
+Compiled Thu 19-Jan-17 11:24 by mcpre
+
+Cisco IOS-XE software, Copyright (c) 2005-2017 by cisco Systems, Inc.
+All rights reserved.  Certain components of Cisco IOS-XE software are
+licensed under the GNU General Public License ("GPL") Version 2.0.  The
+software code licensed under GPL Version 2.0 is free software that comes
+with ABSOLUTELY NO WARRANTY.  You can redistribute and/or modify such
+GPL code under the terms of GPL Version 2.0.  For more details, see the
+documentation or "License Notice" file accompanying the IOS-XE software,
+or the applicable URL provided on the flyer accompanying the IOS-XE
+software.
+
+
+ROM: IOS-XE ROMMON
+
+Router uptime is 20 minutes, 11 seconds
+Uptime for this control processor is 20 minutes, 11 seconds
+System returned to ROM by power-on
+System image file is "bootflash:/isr4300-universalk9.03.16.05.S.155-3.S5-ext.SPA.bin"
+Last reload reason: PowerOn
+
+
+This product contains cryptographic features and is subject to United
+States and local country laws governing import, export, transfer and
+use. Delivery of Cisco cryptographic products does not imply
+third-party authority to import, export, distribute or use encryption.
+Importers, exporters, distributors and users are responsible for
+compliance with U.S. and local country laws. By using this product you
+agree to comply with applicable laws and regulations. If you are unable
+to comply with U.S. and local laws, return this product immediately.
+
+A summary of U.S. laws governing Cisco cryptographic products may be found at:
+http://www.cisco.com/wwl/export/crypto/tool/stqrg.html
+
+If you require further assistance please contact us by sending email to
+export@cisco.com.
+
+
+
+Suite License Information for Module:'esg'
+
+--------------------------------------------------------------------------------
+Suite                 Suite Current         Type           Suite Next reboot
+
+--------------------------------------------------------------------------------
+FoundationSuiteK9     None                  None           None
+
+securityk9
+appxk9
+
+AdvUCSuiteK9          None                  None           None
+
+uck9
+cme - srst
+cube
+
+
+Technology Package License Information:
+
+------------------------------------------------------------------------
+Technology    Technology-package                  Technology-package
+              Current              Type           Next reboot
+------------------------------------------------------------------------
+appxk9           None             None             None
+uck9             None             None             None
+securityk9       securityk9       Permanent        securityk9
+ipbase           ipbasek9         Permanent        ipbasek9
+security         securityk9       Permanent        securityk9
+ipbase           ipbasek9         Permanent        ipbasek9
+
+cisco ISR4331/K9 (1RU) processor with 1795999K/6147K bytes of memory.
+Processor board ID FLM232010G0
+3 Gigabit Ethernet interfaces
+32768K bytes of non-volatile configuration memory.
+4194304K bytes of physical memory.
+3223551K bytes of flash memory at bootflash:.
+
+
+Configuration register is 0x2102
+
+
+R-HQ#
+
+=== R-SUC ===
+
+--- show clock y show ntp status (OP-01) ---
+
+R-SUC#show clock
+10:30:42.585 UTC Fri Nov 13 2026
+R-SUC#   show ntp status
+Clock is synchronized, stratum 2, reference is 10.10.30.10
+nominal freq is 250.0000 Hz, actual freq is 249.9990 Hz, precision is 2**24
+reference time is EE7340C7.0000038E (10:30:31.910 UTC Fri Nov 13 2026)
+clock offset is 0.00 msec, root delay is 0.00  msec
+root dispersion is 34.47 msec, peer dispersion is 0.12 msec.
+loopfilter state is 'CTRL' (Normal Controlled Loop), drift is - 0.000001193 s/s system poll interval is 4, last update was 12 sec ago.
+R-SUC#
+
+--- Salida y entrada por consola: banner y usuario (SEC-04, SEC-05) ---
+
+R-SUC#exit
+
+
+
+
+
+
+
+
+
+R-SUC con0 is now available
+
+
+
+
+
+
+Press RETURN to get started.
+
+
+
+
+
+
+
+
+
+
+
+ Acceso restringido a personal autorizado. Toda actividad puede ser registrada.
+
+User Access Verification
+
+Username: karaya
+Password:
+
+R-SUC#
+
+--- copy running-config startup-config ---
+
+R-SUC#copy running-config startup-config
+Destination filename [startup-config]?
+Building configuration...
+[OK]
+R-SUC#
+
+--- Export de la Running Config (pestaña Config) ---
+
+configurations/v2/R-SUC.txt
+
+--- show ip ssh (SEC-01) ---
+
+R-SUC#show ip ssh
+SSH Enabled - version 2.0
+Authentication timeout: 120 secs; Authentication retries: 3
+
+--- show ip protocols (RT-01) ---
+
+R-SUC#   show ip protocols
+
+Routing Protocol is "ospf 1"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID 2.2.2.2
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+    10.20.50.0 0.0.0.255 area 0
+    10.20.99.0 0.0.0.255 area 0
+    10.255.255.0 0.0.0.3 area 0
+  Passive Interface(s):
+    GigabitEthernet0/0/0
+    GigabitEthernet0/0/2
+    GigabitEthernet0/0/0.50
+    GigabitEthernet0/0/0.99
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+    1.1.1.1              110      00:28:10
+    2.2.2.2              110      00:28:10
+  Distance: (default is 110)
+
+--- show ip ospf interface GigabitEthernet0/0/1 y show ip ospf neighbor (RT-02) ---
+
+R-SUC#   show ip ospf interface GigabitEthernet0/0/1
+
+GigabitEthernet0/0/1 is up, line protocol is up
+  Internet address is 10.255.255.2/30, Area 0
+  Process ID 1, Router ID 2.2.2.2, Network Type BROADCAST, Cost: 1
+  Transmit Delay is 1 sec, State DR, Priority 1
+  Designated Router (ID) 2.2.2.2, Interface address 10.255.255.2
+  Backup Designated Router (ID) 1.1.1.1, Interface address 10.255.255.1
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+    Hello due in 00:00:03
+  Index 1/1, flood queue length 0
+  Next 0x0(0)/0x0(0)
+  Last flood scan length is 1, maximum is 1
+  Last flood scan time is 0 msec, maximum is 0 msec
+  Neighbor Count is 1, Adjacent neighbor count is 1
+    Adjacent with neighbor 1.1.1.1  (Backup Designated Router)
+  Suppress hello for 0 neighbor(s)
+  Message digest authentication enabled
+    Youngest key id is 1
+R-SUC#   show ip ospf neighbor
+
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+1.1.1.1           1   FULL/BDR        00:00:33    10.255.255.1    GigabitEthernet0/0/1
+
+--- show logging (OP-01) ---
+
+R-SUC#   show logging
+Syslog logging: enabled (0 messages dropped, 0 messages rate-limited,
+          0 flushes, 0 overruns, xml disabled, filtering disabled)
+
+No Active Message Discriminator.
+
+
+No Inactive Message Discriminator.
+
+
+    Console logging: level debugging, 6 messages logged, xml disabled,
+          filtering disabled
+    Monitor logging: level debugging, 6 messages logged, xml disabled,
+          filtering disabled
+    Buffer logging:  level debugging, 0 messages logged, xml disabled,
+          filtering disabled
+
+    Logging Exception size (4096 bytes)
+    Count and timestamp logging messages: disabled
+    Persistent logging: disabled
+
+No active filter modules.
+
+ESM: 0 messages dropped
+    Trap logging: level debugging, 6 message lines logged
+        Logging to 10.10.30.10  (udp port 514,  audit disabled,
+             authentication disabled, encryption disabled, link up),
+             6 message lines logged,
+             0 message lines rate-limited,
+             0 message lines dropped-by-MD,
+             xml disabled, sequence number disabled
+             filtering disabled
+
+Log Buffer (4096 bytes):
+
+
+*Nov 13, 10:03:13.033:  %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 10.10.30.10 port 514 started - CLI initiated
+
+*Nov 13, 10:03:13.033:  %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 10.10.30.10 port 514 started - CLI initiated
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/1, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/1, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0.50, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0.50, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0.99, changed state to up
+
+*Nov 13, 10:03:13.033: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0/0.99, changed state to up
+
+*Nov 13, 10:03:53.033: 10:03:53: %OSPF-5-ADJCHG: Process 1, Nbr 1.1.1.1 on GigabitEthernet0/0/1 from LOADING to FULL, Loading Done
+
+*Nov 13, 10:03:53.033: 10:03:53: %OSPF-5-ADJCHG: Process 1, Nbr 1.1.1.1 on GigabitEthernet0/0/1 from LOADING to FULL, Loading Done
+
+--- show access-lists (SEG-02) ---
+
+R-SUC#  show access-lists
+Standard IP access list ACL-VTY
+    10 permit 10.10.30.0 0.0.0.255
+    20 deny any
+Extended IP access list ACL-GESTION
+    10 permit ip 10.10.30.0 0.0.0.255 any (106 match(es))
+    20 permit ip 10.255.255.0 0.0.0.3 any
+    30 deny ip any any
+
+R-SUC#
+
+--- show version ---
+
+R-SUC#show version
+Cisco IOS XE Software, Version 03.16.05.S - Extended Support Release
+Cisco IOS Software, ISR Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version Version 15.5 (3)S5, RELEASE SOFTWARE (fc2)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2017 by Cisco Systems, Inc.
+Compiled Thu 19-Jan-17 11:24 by mcpre
+
+Cisco IOS-XE software, Copyright (c) 2005-2017 by cisco Systems, Inc.
+All rights reserved.  Certain components of Cisco IOS-XE software are
+licensed under the GNU General Public License ("GPL") Version 2.0.  The
+software code licensed under GPL Version 2.0 is free software that comes
+with ABSOLUTELY NO WARRANTY.  You can redistribute and/or modify such
+GPL code under the terms of GPL Version 2.0.  For more details, see the
+documentation or "License Notice" file accompanying the IOS-XE software,
+or the applicable URL provided on the flyer accompanying the IOS-XE
+software.
+
+
+ROM: IOS-XE ROMMON
+
+Router uptime is 25 minutes, 6 seconds
+Uptime for this control processor is 25 minutes, 6 seconds
+System returned to ROM by power-on
+System image file is "bootflash:/isr4300-universalk9.03.16.05.S.155-3.S5-ext.SPA.bin"
+Last reload reason: PowerOn
+
+
+This product contains cryptographic features and is subject to United
+States and local country laws governing import, export, transfer and
+use. Delivery of Cisco cryptographic products does not imply
+third-party authority to import, export, distribute or use encryption.
+Importers, exporters, distributors and users are responsible for
+compliance with U.S. and local country laws. By using this product you
+agree to comply with applicable laws and regulations. If you are unable
+to comply with U.S. and local laws, return this product immediately.
+
+A summary of U.S. laws governing Cisco cryptographic products may be found at:
+http://www.cisco.com/wwl/export/crypto/tool/stqrg.html
+
+If you require further assistance please contact us by sending email to
+export@cisco.com.
+
+
+
+Suite License Information for Module:'esg'
+
+--------------------------------------------------------------------------------
+Suite                 Suite Current         Type           Suite Next reboot
+
+--------------------------------------------------------------------------------
+FoundationSuiteK9     None                  None           None
+
+securityk9
+appxk9
+
+AdvUCSuiteK9          None                  None           None
+
+uck9
+cme - srst
+cube
+
+
+Technology Package License Information:
+
+------------------------------------------------------------------------
+Technology    Technology-package                  Technology-package
+              Current              Type           Next reboot
+------------------------------------------------------------------------
+appxk9           None             None             None
+uck9             None             None             None
+securityk9       securityk9       Permanent        securityk9
+ipbase           ipbasek9         Permanent        ipbasek9
+security         securityk9       Permanent        securityk9
+ipbase           ipbasek9         Permanent        ipbasek9
+
+cisco ISR4331/K9 (1RU) processor with 1795999K/6147K bytes of memory.
+Processor board ID FLM232010G0
+3 Gigabit Ethernet interfaces
+32768K bytes of non-volatile configuration memory.
+4194304K bytes of physical memory.
+3223551K bytes of flash memory at bootflash:.
+
+
+Configuration register is 0x2102
+
+
+R-SUC#
+
+=== Notas ===
+
+- R-HQ, show logging: el Log Buffer muestra cada mensaje dos veces, pero los mensajes
+  distintos son 9, igual que los contadores (consola, monitor y trap: 9; 9 enviados a
+  10.10.30.10). "Buffer logging" dice 0 messages logged aunque el Log Buffer muestra
+  mensajes. Karla comprobó en la CLI que la repetición no viene del copiado. Se
+  registra como forma de mostrar de Packet Tracer.
+- R-HQ, SEC-04: exec-timeout 10 0 no aparece en configurations/v2/R-HQ.txt porque es
+  el valor por defecto (tests/v2-bloque7-acceso-seguro.txt, línea 139). La consola, la
+  AUX y la VTY tienen login local, y al volver a entrar por consola pide usuario.
+- R-HQ, SEC-05: en el export, el banner empieza con dos espacios después del
+  delimitador (banner motd #  Acceso…). Es lo que se vio en la fase D. Se compara con
+  los otros cuatro equipos al tenerlos.
+- R-HQ, SEG-01 y SEG-02: los contadores son bajos porque volvieron a cero al abrir el
+  .pkt. La evidencia de que el deny sube está en tests/v2-ping.txt y
+  tests/v2-acceso.txt. El permit 10 de ACL-GESTION (92) es el NTP de los switches.
+- R-HQ, OP-02: G0/0/2 no tiene descripción, pero está apagada y sin uso.
+- R-HQ: la clave de OSPF queda en texto plano en el export (limitación del bloque 7).
+  Es exclusiva del laboratorio (D9).
+- R-HQ: la fecha de la simulación es Nov 13 2026 (reloj de SRV-TI), no la real.
+- R-HQ, version: configurations/v2/R-HQ.txt dice version 15.4 y
+  configurations/v1/R-HQ.txt decía version 16.6.4. show version (incluido arriba)
+  muestra cisco ISR4331/K9 con IOS XE 03.16.05.S (IOS 15.5(3)S5), la misma versión
+  que se verificó con show version en los dos routers al construir la v1 (fase 2,
+  2026-11-09). El software no cambió entre la v1 y la v2; solo cambió la línea
+  version del archivo exportado, que no indica el IOS que ejecuta el equipo. Es el
+  mismo caso que el falso positivo de la fase 2 (docs/uso-de-ia.md, entrada del
+  2026-11-09 "Falso positivo en la versión de IOS de R-SUC", y docs/auditoria-v1.md,
+  sección "Descartado").
+- R-SUC, show logging: igual que en R-HQ. El Log Buffer muestra cada mensaje dos
+  veces; los mensajes distintos son 6, igual que los contadores (consola, monitor y
+  trap: 6). "Buffer logging" dice 0 messages logged.
+- R-SUC, SEC-02: el hash del enable secret es distinto del de R-HQ. Es solo un
+  indicio: en el bloque 7, el hash de Packet Tracer no fue confiable como prueba
+  (anomalía de KarlaA: hash idéntico al de los equipos donde entraba, y aun así no
+  autenticaba). La evidencia de que los enable secret son distintos es que en el
+  bloque 7 se probó el enable de cada equipo con su propia contraseña
+  (tests/v2-bloque7-acceso-seguro.txt: SW-HQ-2, línea 239; SW-HQ-1, 487; SW-SUC, 620;
+  R-HQ, 763; R-SUC, 1361, con el enable secret final después del cambio del paso 9).
+  El hash de karaya es igual en los dos routers (misma contraseña y sal fija).
+- R-SUC, SEC-04: exec-timeout por defecto, como en R-HQ.
+- R-SUC, SEC-05: el banner empieza con un espacio después del delimitador; en R-HQ,
+  con dos. Diferencia de forma: el texto es el mismo y cumple la D12. Decisión
+  pendiente hasta ver los switches (Karla se inclina por dejarlo así y no cambiar la
+  configuración durante la validación).
+- R-SUC, SEG-02: contadores desde la apertura del .pkt. El permit 10 de ACL-GESTION
+  (106) es el NTP de SW-SUC.
+- R-SUC, OP-02: G0/0/2 sin descripción, apagada y sin uso.
+- R-SUC, version: el export dice version 15.4 (igual que en la v1). show version
+  muestra el mismo IOS que R-HQ (IOS XE 03.16.05.S / 15.5(3)S5). Los dos routers
+  muestran el mismo Processor board ID (FLM232010G0); parece un valor fijo de Packet
+  Tracer (observación, no comprobada).

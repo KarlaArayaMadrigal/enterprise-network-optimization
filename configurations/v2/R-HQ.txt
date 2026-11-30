@@ -1,0 +1,163 @@
+!
+version 15.4
+service timestamps log datetime msec
+service timestamps debug datetime msec
+service password-encryption
+!
+hostname R-HQ
+!
+!
+!
+enable secret 5 $1$mERr$X5y3PNiGSRjmfmgyXv1/k0
+!
+!
+ip dhcp excluded-address 10.10.10.1 10.10.10.20
+ip dhcp excluded-address 10.10.20.1 10.10.20.20
+ip dhcp excluded-address 10.10.40.1 10.10.40.20
+!
+ip dhcp pool ADMINISTRACION
+ network 10.10.10.0 255.255.255.0
+ default-router 10.10.10.1
+ dns-server 10.10.30.10
+ domain-name horizonte.internal
+ip dhcp pool VENTAS
+ network 10.10.20.0 255.255.255.0
+ default-router 10.10.20.1
+ dns-server 10.10.30.10
+ domain-name horizonte.internal
+ip dhcp pool INVITADOS
+ network 10.10.40.0 255.255.255.0
+ default-router 10.10.40.1
+ dns-server 10.10.30.10
+ domain-name horizonte.internal
+!
+!
+!
+ip cef
+no ipv6 cef
+!
+!
+!
+username karaya privilege 15 secret 5 $1$mERr$TRo.mWEM25FiATB0GO2gw1
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip ssh version 2
+no ip domain-lookup
+ip domain-name horizonte.internal
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0/0
+ description TRUNK a SW-HQ-1 G0/1
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0/0.10
+ description VLAN 10 ADMINISTRACION
+ encapsulation dot1Q 10
+ ip address 10.10.10.1 255.255.255.0
+!
+interface GigabitEthernet0/0/0.20
+ description VLAN 20 VENTAS
+ encapsulation dot1Q 20
+ ip address 10.10.20.1 255.255.255.0
+!
+interface GigabitEthernet0/0/0.30
+ description VLAN 30 TI
+ encapsulation dot1Q 30
+ ip address 10.10.30.1 255.255.255.0
+!
+interface GigabitEthernet0/0/0.40
+ description VLAN 40 INVITADOS
+ encapsulation dot1Q 40
+ ip address 10.10.40.1 255.255.255.0
+ ip access-group ACL-INVITADOS in
+!
+interface GigabitEthernet0/0/0.99
+ description VLAN 99 GESTION
+ encapsulation dot1Q 99
+ ip address 10.10.99.1 255.255.255.0
+ ip access-group ACL-GESTION out
+!
+interface GigabitEthernet0/0/1
+ description WAN a R-SUC G0/0/1
+ ip address 10.255.255.1 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 horizonte_ospf
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0/2
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+router ospf 1
+ router-id 1.1.1.1
+ log-adjacency-changes
+ passive-interface default
+ no passive-interface GigabitEthernet0/0/1
+ network 10.10.10.0 0.0.0.255 area 0
+ network 10.10.20.0 0.0.0.255 area 0
+ network 10.10.30.0 0.0.0.255 area 0
+ network 10.10.40.0 0.0.0.255 area 0
+ network 10.10.99.0 0.0.0.255 area 0
+ network 10.255.255.0 0.0.0.3 area 0
+!
+ip classless
+!
+ip flow-export version 9
+!
+!
+ip access-list standard ACL-VTY
+ permit 10.10.30.0 0.0.0.255
+ deny any
+ip access-list extended ACL-GESTION
+ permit ip 10.10.30.0 0.0.0.255 any
+ permit ip 10.255.255.0 0.0.0.3 any
+ deny ip any any
+ip access-list extended ACL-INVITADOS
+ permit udp any eq bootpc any eq bootps
+ permit icmp any host 10.10.40.1 echo
+ permit udp any host 10.10.30.10 eq domain
+ deny ip any any
+!
+banner motd #  Acceso restringido a personal autorizado. Toda actividad puede ser registrada. #
+!
+!
+!
+!
+logging trap debugging
+logging 10.10.30.10
+line con 0
+ login local
+!
+line aux 0
+ login local
+!
+line vty 0 4
+ access-class ACL-VTY in
+ login local
+ transport input ssh
+!
+!
+ntp server 10.10.30.10
+!
+end
+
