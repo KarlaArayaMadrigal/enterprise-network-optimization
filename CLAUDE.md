@@ -206,7 +206,7 @@ Valores por defecto aceptados por Karla el 2026-11-11, con los ajustes por el gr
   configuraciones de `configurations/v2/` se exportan completas, sin omitir nada.
   Política en `docs/credenciales-v2.md`. Cambio decidido por Karla el 2026-11-20
   (bloque 7): el usuario pasó de `KarlaA` a `karaya`, con contraseña nueva, en los cinco
-  equipos, por la anomalía de R-SUC (ver "Estado de la v2").
+  equipos, por la anomalía de R-SUC (ver `docs/limitaciones-packet-tracer.md`).
   Diferencia por Packet Tracer (bloque 8): en los 2960, `karaya` queda con privilegio 1
   al abrir el `.pkt` y sube a 15 con `enable` (opción b, decidida por Karla el
   2026-11-23; ver "Estado de la v2").
@@ -278,150 +278,47 @@ Valores por defecto aceptados por Karla el 2026-11-11, con los ajustes por el gr
 
 **Por comprobar en Packet Tracer:** SHA en OSPF (se usa MD5). Resuelto en el bloque 7: no
 hay scrypt (se usa MD5, tipo 5), y el contador de una ACL usada como `access-class` sí
-sube (ver "Estado de la v2").
+sube (ver `docs/limitaciones-packet-tracer.md`).
 
 ## Estado de la v2
 
-Se actualiza al cerrar cada bloque de `docs/plan-v2.md`.
+Se actualiza al cerrar cada bloque de `docs/plan-v2.md`. Las limitaciones de Packet
+Tracer y las observaciones sin causa determinada están en
+`docs/limitaciones-packet-tracer.md`: consultarlo antes de proponer un comando o una
+forma de verificar algo.
 
-- Bloque 1 (PC-TI): terminado y verificado (`tests/v2-bloque1-pc-ti.txt`).
-- Bloque 2 (configuración base y operación): terminado y verificado
-  (`tests/v2-bloque2-config-base.txt`).
-- Limitación de Packet Tracer (bloque 2): `logging trap` solo ofrece `debugging` (nivel 7)
-  en los ISR4331 y en los 2960; `informational` da error. Los cinco equipos quedan en
-  nivel 7, que incluye el informativo. Diferencia con la D24.
-- Limitación de Packet Tracer (bloque 2): en los ISR4331 no existe
-  `show interfaces description`. Las descripciones de los routers se verifican con
-  `show running-config | include interface|description`.
-- Limitación de Packet Tracer (fase E, 2026-11-30): en el 2960 tampoco existe
-  `show interfaces description` (Invalid input, y `show interfaces ?` no la lista;
-  comprobado en SW-SUC). En los switches, las descripciones se verifican con el export de
-  la running-config y, en la CLI, con la columna Name de `show interfaces status`, que
-  corta el texto a 18 caracteres.
-- Limitación de Packet Tracer (fase E, 2026-11-30): en el 2960, el Port-channel no acepta
-  `switchport` en `show interfaces` (Invalid input con `po1` y con `port-channel 1`;
-  comprobado en SW-HQ-2). `show interfaces port-channel 1` sin `switchport` sí funciona.
-  La vista de la CLI del trunk del Po1 es `show interfaces trunk`, o
-  `show interfaces <miembro> switchport` sobre Fa0/1 o Fa0/2.
-- NTP en Packet Tracer (bloque 2): el 2960 funciona como cliente NTP. La sincronización
-  se pierde y se recupera sola, sin cambios de configuración; comprobar
-  `show ntp associations` antes de usar la hora como evidencia.
-- Bloque 3 (capa 2: VLANs, trunks y puertos): terminado y verificado
-  (`tests/v2-bloque3-capa2.txt`).
-- Limitación de Packet Tracer (bloque 3): `show spanning-tree` no muestra "Edge" en los
-  puertos con PortFast (aparecen como "P2p"). La evidencia de PortFast es
-  `show spanning-tree interface <puerto> detail` ("The port is in the portfast mode").
-  Ese detalle no muestra BPDU Guard: su evidencia es solo la running-config.
-- Limitación de Packet Tracer (bloque 3): `show spanning-tree` muestra los trunks también
-  en VLANs que no están permitidas. `show interfaces trunk` sí muestra solo las
-  permitidas. Con Rapid PVST+ (bloque 4) ya no ocurre: los trunks aparecen solo en las
-  VLANs permitidas.
-- Limitación de Packet Tracer (bloques 2 y 3): el campo de milisegundos de las marcas de
-  tiempo repite el minuto (por ejemplo, `04:37:04.3737`). Los milisegundos no son reales.
-- Bloque 4 (STP y EtherChannel): terminado y verificado
-  (`tests/v2-bloque4-stp-etherchannel.txt`).
-- Limitación de Packet Tracer (bloque 4): `show startup-config` no acepta el filtro `|`.
-  Para comprobar que se guardó, usar la salida de `copy running-config startup-config`
-  o revisar `show startup-config` completa.
-- Observación (bloque 4): en la prueba de redundancia, al apagar Fa0/1 de SW-HQ-1 el ping
-  continuo de PC-ADM a SRV-TI no perdió paquetes; al volver a encenderla hubo al menos 3
-  timeouts seguidos y se recuperó solo. Causa sin determinar. Se repitió en la D4.2 de
-  las pruebas finales (segundo intento, observado: 6 timeouts seguidos al encender, sin
-  pérdidas al apagar; tests/v2-acceso.txt).
-- Bloque 5 (DHCP snooping): terminado y verificado (`tests/v2-bloque5-dhcp-snooping.txt`
-  y `tests/v2-bloque5-simulacion-dhcp.txt`).
-- Diferencia con la D19 (bloque 5): SW-HQ-2 queda sin DHCP snooping. El Port-channel 1
-  no acepta `ip dhcp snooping trust`, y con la confianza en sus miembros (Fa0/1 y Fa0/2)
-  SW-HQ-2 descarta el Offer de R-HQ, así que las PCs de la central no obtienen IP. En
-  SW-SUC funciona como dice el diseño. Configuración prevista para SW-HQ-2 en un equipo
-  real: confianza en el Po1, opción 82 desactivada y VLANs 10, 20 y 40.
-- Limitación de Packet Tracer (bloque 5): `show ip dhcp snooping` sigue mostrando
-  interfaces que tuvieron snooping aunque ya no tengan configuración. El lease del
-  binding del snooping aparece como 0.
-- Observación (bloque 5): R-HQ entregó a PC-ADM IPs distintas en cada intento (.32, .25
-  y .24) aunque la .21 a la .23 estaban libres. Causa sin determinar.
-- Bloque 6 (OSPF): terminado y verificado (`tests/v2-bloque6-ospf.txt`).
-- Observación (bloque 6): al activar el pasivo por defecto en R-SUC y la autenticación
-  MD5, la vecindad se reinició brevemente y se recuperó sola; el DR del enlace WAN cambió
-  dos veces (deducido de las salidas, sin mensajes de log).
-- Posible limitación de Packet Tracer (bloque 6, sin confirmar): las subinterfaces
-  pasivas quedan en estado WAITING, sin DR, más de 9 minutos después del cambio. No
-  afecta: sus redes se anuncian.
-- Bloque 7 (acceso seguro): terminado y verificado (`tests/v2-bloque7-acceso-seguro.txt`).
-  Usuario `karaya` en los cinco equipos.
-- Limitaciones de Packet Tracer (bloque 7): no hay scrypt; la sal MD5 es fija
-  (`$1$mERr$`), así que la misma contraseña da el mismo hash en todos los equipos; el
-  2960 no muestra ni guarda `privilege 15` (corregido en el bloque 8; el ISR4331 sí);
-  `transport input`
-  no acepta dos protocolos en el 2960; `show line` no existe en el 2960 y, en el ISR4331,
-  la columna AccI no muestra la `access-class`; `show ssh` muestra 1.99 con SSH v2;
-  `service password-encryption` no cifra la clave de OSPF, que queda en texto plano.
-- Contadores de la `access-class` (bloque 7): el deny suma tantas coincidencias como
-  líneas VTY tiene el equipo por cada intento rechazado (16 en los switches, 5 en R-HQ),
-  con el mecanismo sin determinar. En la central, el permit suma 2 por SSH y 1 por
-  Telnet; SW-SUC dio 2 de más sin explicar. En la D3.1, el criterio es que el deny suba.
-- Observaciones (bloque 7): Telnet con `transport input ssh` se abre y se cierra, sin
-  "Connection refused" (no comparado con IOS real). Las claves RSA parecen persistir
-  tras un reinicio sin guardar.
-- Anomalía de Packet Tracer (bloque 7, sin causa determinada): en R-SUC, el usuario
-  `KarlaA` dejó de autenticar (SSH y Telnet, desde PC-TI, PC-SUC y R-HQ) con cualquier
-  contraseña, incluida una nueva, aunque el nombre guardado era exactamente `KarlaA` y
-  su hash era idéntico al de los equipos donde sí entraba. Antes había entrado una vez
-  en R-SUC con la misma configuración. Otros usuarios creados en R-SUC con `secret`
-  (PRUEBA, ADMINTI y karaya) sí autentican. Reiniciar R-SUC sin guardar no lo
-  resolvió. Descartados: la `access-class`, `transport input ssh`, el cliente y el
-  tipo de hash. Se resolvió cambiando el usuario a `karaya` en los cinco equipos.
-- Bloque 8 (ACLs): terminado y verificado (`tests/v2-bloque8-acls.txt`). ACL-GESTION de
-  salida en la .99 de los dos routers y ACL-INVITADOS de entrada en la .40 de R-HQ. Los
-  fallos esperados (B2.2, B2.5, B2.6, B3.7, B4.3 a B4.5, C4.4 y D3.3) suben el deny
-  explícito; la regresión de las fases B y C sigue al 100 %.
-- Limitación de Packet Tracer (bloque 8): el 2960 no guarda `privilege 15` en el
-  username. Al abrir el `.pkt`, `karaya` entra con privilegio 1 en los tres switches y
-  sube a 15 con `enable`. Diferencia con la D9 aceptada por Karla (opción b): routers en
-  15, switches en 1.
-- Limitaciones de Packet Tracer (bloque 8): un paquete bloqueado por una ACL aparece en
-  las PCs como "Destination host unreachable" (en IOS real sería "administratively
-  prohibited", no comparado); `show access-lists` con el nombre de la ACL no muestra los
-  números de secuencia; la paginación (--More--) puede cortar las salidas al copiarlas.
-- Observaciones (bloque 8): el tráfico del propio router no pasa por su ACL de salida
-  (B4.1 y B4.2). Cada conexión TCP bloqueada por ACL-INVITADOS suma 12 en el deny
-  (navegador y SSH: dos mediciones, no regla). La línea 10 de ACL-GESTION sube sola con
-  el NTP de los switches. Los contadores vuelven a cero al abrir el `.pkt`. No se
-  determinó si Packet Tracer, al abrir el `.pkt`, carga la startup-config o la
-  running-config guardada en el archivo.
-- Observación (bloque 8, sin causa determinada): después de la ACL de R-HQ, el NTP de
-  SW-HQ-2 apareció reiniciado (.INIT., stratum 16) y volvió a sincronizar solo, con la
-  ACL aplicada.
-- Limitación de Packet Tracer (pruebas finales de la v2): `terminal length 0` no existe en
-  el ISR4331 ni en el 2960 (Invalid input en `length`; en el 2960, comprobado en SW-SUC
-  en la fase E, 2026-11-30). Las salidas largas
-  se completan con la barra espaciadora en `--More--`.
+- Bloques 1 a 8: terminados y verificados, cada uno con su evidencia en `tests/`
+  (`v2-bloque1-pc-ti.txt`, `v2-bloque2-config-base.txt`, `v2-bloque3-capa2.txt`,
+  `v2-bloque4-stp-etherchannel.txt`, `v2-bloque5-dhcp-snooping.txt` y
+  `v2-bloque5-simulacion-dhcp.txt`, `v2-bloque6-ospf.txt`,
+  `v2-bloque7-acceso-seguro.txt` y `v2-bloque8-acls.txt`). Usuario `karaya` en los cinco
+  equipos desde el bloque 7. ACL-GESTION de salida en la .99 de los dos routers y
+  ACL-INVITADOS de entrada en la .40 de R-HQ.
+- Diferencias con el diseño por limitaciones de Packet Tracer, aceptadas por Karla:
+  - D24: syslog en nivel 7 (`debugging`) en los cinco equipos; `informational` da error.
+  - D19: SW-HQ-2 queda sin DHCP snooping. El Port-channel 1 no acepta
+    `ip dhcp snooping trust`, y con la confianza en sus miembros SW-HQ-2 descarta el Offer
+    de R-HQ. En SW-SUC funciona como dice el diseño. Configuración prevista para SW-HQ-2
+    en un equipo real: confianza en el Po1, opción 82 desactivada y VLANs 10, 20 y 40.
+    SW-05 queda corregido solo en la sucursal.
+  - D9: MD5 (tipo 5) en vez de scrypt; en los 2960, `karaya` entra con privilegio 1 y
+    sube a 15 con `enable` (opción b, 2026-11-23).
+  - La clave de OSPF queda en texto plano: `service password-encryption` no la cifra.
 - Pruebas finales de la v2 en IPv4 (2026-11-25): fases A a D completas y con evidencia
   (`tests/v2-dhcp-pcs.txt`, `tests/v2-ping.txt`, `tests/v2-dns-web.txt` y
   `tests/v2-acceso.txt`). Los fallos esperados de la D7 fallaron en dos intentos con el
   deny de su ACL subiendo; el resto dio éxito.
-- Observación (pruebas finales, sin causa determinada): en la C4.1 y la C4.2, el primer
-  intento del navegador dio "Host Name Unresolved" y el segundo cargó; en la C4.3 cargó
-  al primer intento. Investigarlo en modo Simulation queda como opcional para el final.
-- Siguiente (decidido por Karla el 2026-11-25): fase E junto con la exportación. En cada
-  equipo, `copy running-config startup-config` y Export de la Running Config en la pestaña
-  Config (`configurations/v2/<equipo>.txt`), que la fase E (`tests/v2-config-show.txt`)
-  cita en vez de un `show running-config` (cambio decidido por Karla el 2026-11-29). Si la fase E
-  obliga a corregir algo, se vuelve a exportar ese equipo. Después, el bloque 9 (IPv6).
 - Fase E y exportación (2026-11-29 y 2026-11-30): terminadas. Los cinco equipos de red
   están guardados y exportados en `configurations/v2/`, y la evidencia de la fase E de los
   cinco equipos y de SRV-TI está en `tests/v2-config-show.txt` (SYSLOG con mensajes de
   las cinco IPs en `evidence/v2-final-e-op01-srv-ti-syslog.png`; Services con las
   capturas de la fase C). Banner: diferencia de forma aceptada por Karla (ver
   "Candidatos a mejora futura").
-- Observación (fase E): los mensajes de arranque de los switches (al abrir el `.pkt`)
-  cuentan como enviados en su `show logging`, pero no llegaron a SRV-TI (deducción de
-  Karla: se enviaron antes de que la red estuviera lista). Para comprobar el syslog de un
-  switch, generar un mensaje con `configure terminal` y `end`.
 - Bloque 9 (IPv6) y fase F: pendiente, siguiente versión (decisión de Karla del
   2026-11-30). Se retoman después de la fase 5. DIS-01 sigue abierto: es el único de los
   21 hallazgos sin corregir en esta versión.
-- Siguiente: fase 5 (documentación final).
+- Siguiente: fase 5 (documentación final). El 2026-11-30 se escribieron el borrador de
+  `README.md`, `docs/incidentes.md` y `docs/limitaciones-packet-tracer.md`.
 
 ## Candidatos a mejora futura (para la fase 5)
 
@@ -438,62 +335,19 @@ documentación final.
   dejarlo como diferencia de forma (opción a) y no cambiar la configuración durante la
   validación (`tests/v2-config-show.txt`). Mejora: igualarlo con un espacio.
 
-## Incidentes encontrados durante la construcción (para el Proyecto 2)
+## Incidentes y lecciones de método (también para el Proyecto 2)
 
-1. VLAN nativa distinta en los dos extremos de un trunk (SW-HQ-2 Fa0/1): STP bloqueó
-   la VLAN 99. Resuelto devolviendo la VLAN nativa a 1.
-2. Exclusión DHCP con rango entre dos redes (10.10.20.0 a 10.10.40.0) en R-HQ: habría
-   dejado sin IP a Ventas. Resuelto con una exclusión por red.
-3. Dominios públicos (.com) en los pools DHCP. Resuelto con `horizonte.internal`.
-4. Router-on-a-stick con la interfaz física apagada y una subinterfaz en
-   `administratively down` (R-HQ y R-SUC). Resuelto con `no shutdown`.
-5. Red WAN sin anunciar en OSPF en R-HQ. Resuelto agregando el `network` de la /30.
-6. Configuración de un router aplicada en el otro (v2, bloque 2): al pegar en R-SUC las
-   descripciones de R-HQ se crearon las subinterfaces .10, .20, .30 y .40. Resuelto
-   eliminándolas con `no interface` y escribiendo las descripciones de R-SUC. Los mismos
-   comandos se pegaron en SW-HQ-1, que los rechazó todos porque no tiene esas
-   interfaces, así que no hubo cambios. El mismo error fue inofensivo en el switch y
-   peligroso en el router, donde los comandos se aceptaron y crearon subinterfaces.
-7. Comandos de un switch aplicados en otro (v2, bloque 3): al pegar en SW-HQ-2 los
-   comandos de apagado de los puertos sin uso de SW-HQ-1, el rango Fa0/12-24 apagó
-   Fa0/12, el puerto de PC-INV, que quedó sin red. Detectado con
-   `show interfaces status` y resuelto con `no shutdown`; port-security quedó con 0
-   violaciones y PC-INV volvió a llegar a su gateway. Misma lección que el incidente 6:
-   revisar el prompt antes de pegar. Las listas de puertos son distintas en cada equipo.
-   Escribir los comandos línea por línea evita perder líneas, pero no aplicarlos en el
-   equipo equivocado.
-8. Puertos de acceso bloqueados por STP (v2, bloque 4): después de pasar a Rapid PVST+, y
-   otra vez después de cambiar las prioridades, Fa0/10 a Fa0/12 de SW-HQ-2 (PC-ADM,
-   PC-VEN y PC-INV) quedaron en "Desg BLK" con PortFast activo, y las tres PCs sin red.
-   Solo pasó en SW-HQ-2, el único switch que no es raíz; los puertos de acceso de SW-HQ-1
-   y SW-SUC siguieron en FWD. Se resolvió las dos veces con shutdown y no shutdown en los
-   tres puertos (port-security sin violaciones). No se repitió al subir el Po1.
-   Hipótesis no confirmada, y debilitada porque no se repitió con el Po1: la
-   sincronización de RSTP del switch no raíz bloquea los puertos de acceso porque Packet
-   Tracer no los trata como edge. Lección: después de cualquier cambio de STP, revisar
-   los puertos de acceso del switch no raíz con show spanning-tree y un ping.
-9. Clave de OSPF con el marcador (v2, bloque 6, detectado en el bloque 7): la clave era
-   literalmente `<clave-ospf>`, porque se escribió el marcador del comando sin
-   reemplazarlo. Se vio en la running-config de R-HQ al revisar el cifrado. Resuelto
-   cambiándola en R-HQ y R-SUC; la vecindad volvió a FULL. Lección: antes de ejecutar un
-   comando copiado, buscar `<` y `>` en la línea.
+Los incidentes y casi incidentes de la construcción (v1 y v2) están en
+`docs/incidentes.md`. Lecciones de método que se aplican al trabajar con Karla:
 
-Casi incidentes (sin efecto comprobado):
-- VLAN nativa 99 en vez de 999 en SW-HQ-1 Gi0/1 (v2, bloque 3, error de un dígito).
-  `show interfaces trunk` lo detectó y se corrigió antes de seguir. No hay evidencia de
-  su efecto, porque los pings se hicieron después de corregirlo. Efecto probable
-  (análisis, no comprobado): la VLAN 99 saldría sin etiqueta hacia R-HQ, cuya
-  subinterfaz .99 espera tramas etiquetadas, y la gestión de la central perdería su
-  gateway.
-- Usuario sin contraseña en SW-HQ-2 (v2, bloque 7): al explorar con `?`, se ejecutó
-  `username … privilege 15` sin `secret`. Se corrigió.
-- `enable secret` con texto de más en R-SUC (v2, bloque 7, antes del reinicio): todo lo
-  que va después de `secret` forma parte de la contraseña. Se corrigió.
-
-Lección de método (bloque 3): al pegar bloques de comandos en la CLI de Packet Tracer
-se perdieron líneas (en el paso 3, el trunk de SW-HQ-1 no cambió al primer intento).
-Desde ese paso los comandos se escriben línea por línea, comprobando el prompt.
-
-Lección de método (bloque 7): en SW-HQ-2, `login local` se perdió dos veces sin aviso.
-Desde entonces, se hace un `do show` después de cada `login local`, antes de salir de la
-línea.
+- Escribir los comandos línea por línea, comprobando el prompt: al pegar bloques de
+  comandos en la CLI de Packet Tracer se perdieron líneas (bloque 3).
+- Revisar el prompt antes de aplicar comandos: las listas de puertos e interfaces son
+  distintas en cada equipo, y un router acepta comandos que crean subinterfaces
+  (incidentes 6 y 7).
+- Después de cada `login local`, un `do show` antes de salir de la línea: en SW-HQ-2 se
+  perdió dos veces sin aviso (bloque 7).
+- Antes de ejecutar un comando copiado, buscar `<` y `>` en la línea (incidente 9).
+- VLAN nativa: cambiar los dos extremos de cada trunk seguidos (incidente 1).
+- Después de cualquier cambio de STP, revisar los puertos de acceso del switch no raíz con
+  `show spanning-tree` y un ping (incidente 8).
