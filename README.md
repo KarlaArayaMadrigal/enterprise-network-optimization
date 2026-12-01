@@ -7,7 +7,8 @@
 > **Versión actual:** v2 en IPv4, terminada y validada. IPv6 queda para la siguiente
 > versión.
 
-Proyecto de Karla Araya (ingeniera informática, CCNA).
+Proyecto de Karla Araya (ingeniera informática, con formación CCNA en Cisco Networking
+Academy).
 
 ## Resumen
 

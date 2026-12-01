@@ -2,8 +2,10 @@
 
 ## Contexto
 
-Proyecto de portafolio de Karla Araya (ingeniera informática, CCNA) para demostrar
-conocimientos prácticos de redes y el uso de Claude Code en tareas de infraestructura.
+Proyecto de portafolio de Karla Araya (ingeniera informática, con formación CCNA en Cisco
+Networking Academy) para demostrar conocimientos prácticos de redes y el uso de Claude
+Code en tareas de infraestructura. Karla no ha rendido el examen de certificación CCNA
+(200-301): nunca escribir "CCNA" a secas ni presentarla como certificada.
 
 La empresa **Comercial Horizonte S.A. es ficticia** y la red es una **simulación en
 Cisco Packet Tracer**. Toda la documentación debe dejarlo claro. Nunca presentar este
