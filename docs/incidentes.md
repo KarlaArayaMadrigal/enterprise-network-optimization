@@ -34,6 +34,9 @@ en la v1, que están en `docs/auditoria-v1.md`.
   `username … privilege 15` sin `secret`. Se corrigió.
 - **`enable secret` con texto de más** en R-SUC (bloque 7): todo lo que va después de
   `secret` forma parte de la contraseña. Se corrigió.
+- **Línea de más en ACL6-INVITADOS** (bloque 9): al explorar con `?`, se presionó Enter
+  sobre `permit icmp any any` y la línea se agregó después del deny final, sin efecto. Se
+  quitó con `no permit icmp any any`.
 
 ## Lecciones de método
 
@@ -42,6 +45,10 @@ en la v1, que están en `docs/auditoria-v1.md`.
   intento). Desde entonces se escriben de a uno, comprobando el prompt.
 - **Comprobar después de `login local`** (bloque 7): en SW-HQ-2, `login local` se perdió
   dos veces sin aviso. Desde entonces se hace un `do show` antes de salir de la línea.
+- **Borrar la línea después de un `?`** (bloque 9): dos veces, un Enter después de
+  explorar con `?` ejecutó un comando incompleto (el usuario sin contraseña en el bloque 7
+  y la línea de más en la ACL6 de Invitados en el bloque 9). Después de consultar con `?`,
+  borrar la línea antes de presionar Enter.
 - **Pruebas después de cada bloque:** cada bloque de la v2 terminó con sus pruebas y la
   regresión de las anteriores, así que cada incidente se detectó en el bloque donde se
   produjo.

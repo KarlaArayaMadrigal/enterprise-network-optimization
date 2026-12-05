@@ -37,6 +37,7 @@ detalle de cada caso está en el archivo de `tests/` del bloque donde apareció.
 | `show startup-config \| …` | 2960 | No acepta filtros | La salida de `copy running-config startup-config` o la startup-config completa |
 | `transport input` con dos protocolos | 2960 | No lo acepta | No afectó: la v2 usa solo SSH |
 | `show access-lists <nombre>` | Los 5 | No muestra los números de secuencia | `show access-lists` sin nombre |
+| `permit icmp any any router-solicitation` (ACL IPv6) | ISR4331 | La palabra clave no existe: el `?` muestra `nd-na`, `nd-ns`, `echo-request`, `echo-reply` y los unreachable | El tipo ICMPv6 por número: `permit icmp any any 133` (bloque 9) |
 
 ## Salidas que no muestran lo esperado
 

@@ -61,9 +61,10 @@ enterprise-network-optimization/
 3. Auditoría con Claude Code de `configurations/v1/` — terminada
    (`docs/auditoria-v1.md` y `docs/comparacion-auditoria-v1.md`).
 4. Red optimizada (v2) y validación — v2 en IPv4 terminada, validada y exportada
-   (bloques 1 a 8 y fases A a E). Bloque 9 (IPv6) y fase F: pendiente, siguiente
-   versión (decisión de Karla del 2026-11-30). DIS-01 sigue abierto.
-5. Documentación final (README con comparación antes/después y uso de IA) — siguiente.
+   (bloques 1 a 8 y fases A a E). Bloque 9 (IPv6) y fase F: en curso desde el
+   2026-12-04 (ver "Estado de la v2"). DIS-01 sigue abierto.
+5. Documentación final (README con comparación antes/después y uso de IA) — terminada
+   (2026-11-30).
 
 ## Diseño de la red
 
@@ -121,6 +122,8 @@ Convención: el número de VLAN coincide con el tercer octeto de la red.
 | SW-HQ-2 (Vlan99) | 10.10.99.12/24, gateway 10.10.99.1 |
 | SW-SUC (Vlan99) | 10.20.99.11/24, gateway 10.20.99.1 |
 | PC-TI (v2) | 10.10.30.11/24, gateway 10.10.30.1, DNS 10.10.30.10 |
+| SRV-TI (IPv6, bloque 9) | 2001:db8:acad:30::10/64, gateway FE80::1 |
+| PC-TI (IPv6, bloque 9) | 2001:db8:acad:30::11/64, gateway FE80::1, DNS 2001:db8:acad:30::10 |
 
 ### DHCP
 
@@ -174,6 +177,19 @@ Detalle de las opciones en `docs/uso-de-ia.md`.
   saltar el aislamiento por IPv6. Las ACLs IPv6 deben permitir el descubrimiento de
   vecinos y de routers. El método de asignación (SLAAC o DHCPv6 sin estado) y las IPv6
   fijas de SRV-TI y PC-TI se deciden en ese paso.
+  Detalle decidido por Karla el 2026-12-04 (bloque 9 de `docs/plan-v2.md`):
+  - Asignación: SLAAC más DHCPv6 sin estado (DNS y dominio, pool `HORIZONTE-V6`),
+    también en Invitados.
+  - Prefijos: los de la tabla de VLANs.
+  - Direcciones fijas: gateways `::1`; WAN `ff::1` (R-HQ) y `ff::2` (R-SUC); link-local
+    FE80::1 en R-HQ y FE80::2 en R-SUC; SRV-TI `30::10` y PC-TI `30::11`.
+  - Switches: gestión solo en IPv4.
+  - OSPFv3: el mismo criterio de pasivo, con autenticación IPsec si Packet Tracer la
+    acepta.
+  - ACLs: ACL6-INVITADOS (de entrada en la .40) y ACL6-VTY (en los dos routers).
+  - SRV-TI: registros AAAA de `srv-ti` y `www`.
+  - Fallos esperados de la fase F: los equivalentes de B2.2, B2.5, B2.6, B3.7 y C4.4, y
+    SSH por IPv6 desde una VLAN distinta de la 30.
 - **Administración (D3):** PC-TI, en la VLAN 30, es la estación de administración.
 - **Gestión (D4):** a las redes de gestión (VLAN 99 de ambas sedes) solo llegan la red
   de TI (10.10.30.0/24) y los routers (incluida la red WAN 10.255.255.0/30 como
@@ -316,13 +332,33 @@ forma de verificar algo.
   las cinco IPs en `evidence/v2-final-e-op01-srv-ti-syslog.png`; Services con las
   capturas de la fase C). Banner: diferencia de forma aceptada por Karla (ver
   "Candidatos a mejora futura").
-- Bloque 9 (IPv6) y fase F: pendiente, siguiente versión (decisión de Karla del
-  2026-11-30). Se retoman después de la fase 5. DIS-01 sigue abierto: es el único de los
-  21 hallazgos sin corregir en esta versión.
-- Siguiente: fase 5 (documentación final). El 2026-11-30 se escribieron el borrador de
-  `README.md`, `docs/incidentes.md` y `docs/limitaciones-packet-tracer.md`.
+- Bloque 9 (IPv6) y fase F: en curso desde el 2026-12-04. Se dejaron pendientes el
+  2026-11-30 y se retomaron después de la fase 5. El plan detallado está en
+  `docs/plan-v2.md` y la fase F en `docs/plan-pruebas-v2.md`. DIS-01 sigue abierto hasta
+  cerrar el bloque.
+  - **Estado al 2026-12-04 (para retomar):** R-HQ tiene las partes 1, 2 y 3 aplicadas y
+    verificadas: direcciones; ACL6-INVITADOS de entrada en la .40, con el tipo 133 para la
+    solicitud de router; y DHCPv6 sin estado (`HORIZONTE-V6`) con el flag O en la .10, la
+    .20 y la .40. **La configuración de R-HQ no está guardada** (sin
+    `copy running-config startup-config`). El `.pkt` está guardado, sin commit hasta
+    cerrar el bloque. R-SUC no empezó: sigue el paso 4 del orden (partes 1 y 3 de R-SUC).
+    PC-INV sigue en IPv6 "Static" hasta el paso 9.
+  - **Al retomar:** antes de seguir, comprobar en R-HQ con
+    `show running-config | include ipv6` y `show ipv6 access-list` que las partes 1 a 3
+    siguen aplicadas. No está determinado si, al abrir el `.pkt`, Packet Tracer carga la
+    running-config guardada en el archivo o la startup-config (ver
+    `docs/limitaciones-packet-tracer.md`). Karla decidió no guardar la configuración para
+    que el resultado resuelva esa observación. Si faltan, repetir las partes 1 a 3; en los
+    dos casos, anotar el resultado en esa observación.
+  - Salidas ya obtenidas para `tests/v2-bloque9-ipv6.txt` (archivo todavía no creado; se
+    propone a Karla al cerrar el bloque): el "antes" de R-HQ, la verificación de las partes
+    1 a 3 y la regresión IPv4 desde PC-TI (10.10.30.1, TTL=255, y 10.20.50.1, TTL=254). La
+    observación `no ipv6 cef` (no cambió con `ipv6 unicast-routing`) va a ese archivo.
+- Siguiente: terminar el bloque 9 y la fase F. Al cerrarlo, actualizar este estado, las
+  fases del proyecto, `README.md` (líneas que dicen "siguiente versión", y agregar RA
+  Guard a los próximos pasos; ver "Candidatos a mejora futura") y `docs/uso-de-ia.md`.
 
-## Candidatos a mejora futura (para la fase 5)
+## Candidatos a mejora futura
 
 Decisiones de no cambiar la configuración durante la validación, para mencionar en la
 documentación final.
@@ -336,6 +372,12 @@ documentación final.
   los otros cuatro equipos, con uno. El texto es el mismo y cumple la D12. Karla decidió
   dejarlo como diferencia de forma (opción a) y no cambiar la configuración durante la
   validación (`tests/v2-config-show.txt`). Mejora: igualarlo con un espacio.
+- RA Guard (bloque 9, 2026-12-04): en IPv6 no hay protección contra anuncios de router
+  falsos desde Invitados. Una PC de la VLAN 40 podría anunciarse como router y desviar el
+  tráfico IPv6 de esa VLAN. RA Guard es el equivalente del DHCP snooping para IPv6, y
+  probablemente no está disponible en el 2960 de Packet Tracer. Mejora: RA Guard en los
+  puertos de acceso de SW-HQ-2 y SW-SUC, con el puerto hacia el router como único
+  autorizado a enviar anuncios.
 
 ## Incidentes y lecciones de método (también para el Proyecto 2)
 
@@ -350,6 +392,8 @@ Los incidentes y casi incidentes de la construcción (v1 y v2) están en
 - Después de cada `login local`, un `do show` antes de salir de la línea: en SW-HQ-2 se
   perdió dos veces sin aviso (bloque 7).
 - Antes de ejecutar un comando copiado, buscar `<` y `>` en la línea (incidente 9).
+- Después de consultar con `?`, borrar la línea antes de presionar Enter: dos veces se
+  ejecutó un comando incompleto (bloques 7 y 9; ver `docs/incidentes.md`).
 - VLAN nativa: cambiar los dos extremos de cada trunk seguidos (incidente 1).
 - Después de cualquier cambio de STP, revisar los puertos de acceso del switch no raíz con
   `show spanning-tree` y un ping (incidente 8).

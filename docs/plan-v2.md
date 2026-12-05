@@ -433,24 +433,156 @@ de inmediato; la definición de la ACL puede quedar para corregirla.
 
 ---
 
-## Bloque 9 — IPv6 (D2): esquema — pendiente, siguiente versión
+## Bloque 9 — IPv6 (D2)
 
-**Pendiente, siguiente versión** (decisión de Karla del 2026-11-30). El contenido de
-este bloque no cambia.
+**Decisiones (Karla, 2026-12-04):**
+- **Asignación:** SLAAC más DHCPv6 sin estado. El router anuncia el prefijo con el flag O,
+  y un pool DHCPv6 sin prefijo entrega el DNS (2001:db8:acad:30::10) y el dominio
+  `horizonte.internal`. Invitados también tiene pool.
+- **Prefijos:** los del diseño, `2001:db8:acad:N::/64`, con N = VLAN, y
+  `2001:db8:acad:ff::/64` en la WAN. La VLAN 99 no lleva IPv6.
+- **Direcciones fijas:** gateways `::1` de cada prefijo; WAN: R-HQ `ff::1` y R-SUC
+  `ff::2`; link-local `FE80::1` en todas las interfaces IPv6 de R-HQ y `FE80::2` en todas
+  las de R-SUC; SRV-TI `2001:db8:acad:30::10/64` y PC-TI `2001:db8:acad:30::11/64`, las
+  dos con gateway `FE80::1` y DNS `2001:db8:acad:30::10`.
+- **Switches:** la gestión queda solo en IPv4. No se cambia la plantilla SDM; los switches
+  no cambian en este bloque.
+- **OSPFv3:** proceso 1, área 0, los mismos router ID y el mismo criterio de pasivo que en
+  IPv4. Autenticación IPsec MD5 en G0/0/1 si Packet Tracer la acepta.
+- **ACLs IPv6:** ACL6-INVITADOS, de entrada en R-HQ G0/0/0.40, y ACL6-VTY en las VTY de
+  los dos routers. Sin ACL de gestión IPv6, porque la VLAN 99 no tiene IPv6.
+- **SRV-TI:** registros AAAA de `srv-ti` y `www` hacia 2001:db8:acad:30::10.
 
-Se detalla cuando IPv4 esté validado, después de decidir el método de asignación (SLAAC
-o DHCPv6 sin estado) y las IPv6 fijas de SRV-TI y PC-TI. Contenido previsto:
+**Equipos y orden:**
+1. R-HQ, parte 1: enrutamiento IPv6 y direcciones de la .10, la .20, la .30 y G0/0/1.
+   **La .40 todavía no.**
+2. R-HQ, parte 2: ACL6-INVITADOS completa y, en la .40, primero la ACL y después la
+   dirección.
+3. R-HQ, parte 3: DHCPv6 sin estado en la .10, la .20 y la .40.
+4. R-SUC, partes 1 y 3: direcciones de la .50 y G0/0/1, y DHCPv6 sin estado en la .50.
+5. Parte 4: OSPFv3 en R-HQ y en R-SUC, y verificar la vecindad. Después, autenticación en
+   G0/0/1 de R-HQ e **inmediatamente** en R-SUC.
+6. Parte 5: ACL6-VTY en los dos routers.
+7. SRV-TI: IPv6 fija y registros AAAA.
+8. PC-TI: IPv6 fija.
+9. PC-ADM, PC-VEN y PC-SUC con IPv6 automático. PC-INV al final, con la ACL6 ya aplicada.
 
-- **Routers:** activar el enrutamiento IPv6 y poner direcciones en las subinterfaces de
-  usuarios y en el enlace WAN, según los prefijos del diseño. La VLAN 99 no tiene IPv6.
-- **OSPFv3:** con los mismos router ID y el mismo criterio de pasivo. Hay que comprobar
-  si Packet Tracer soporta autenticación en OSPFv3; si no, se documenta la diferencia
-  con RT-02.
-- **ACLs IPv6:** equivalentes a las de IPv4 para Invitados (incluido el descubrimiento
-  de vecinos y de routers) y para las VTY. **Se aplican en el mismo bloque, antes de
-  validar**, porque en cuanto los routers anuncian prefijos, Invitados ya tiene IPv6.
-- **Verificación:** direcciones en las PCs, ping IPv6 entre VLANs y entre sedes, y las
-  mismas pruebas de aislamiento de Invitados repetidas en IPv6.
+**Qué configurar**
+1. **Direcciones (routers):**
+   - Activar el enrutamiento IPv6 (`ipv6 unicast-routing`). Sin esto, el router no
+     reenvía IPv6 ni envía anuncios de router.
+   - En cada subinterfaz de usuarios y en G0/0/1, la dirección global `::1` (`::2` en la
+     WAN de R-SUC) y la link-local fija.
+   - La .99 y el G0/0/0 físico no llevan IPv6.
+   - Escribir línea por línea, comprobando el prompt (`(config-subif)#` en las
+     subinterfaces y `(config-if)#` en G0/0/1). Si se escribe mal el número, el router
+     crea una subinterfaz nueva sin avisar (incidente 7).
+2. **ACL6-INVITADOS (R-HQ):** ACL IPv6 con nombre, en este orden:
+   1. Solicitud de vecino (`nd-ns`).
+   2. Anuncio de vecino (`nd-na`).
+   3. Eco ICMPv6 hacia 2001:db8:acad:40::1.
+   4. Eco ICMPv6 hacia FE80::1.
+   5. DHCPv6 del cliente (UDP 546) al servidor (UDP 547), con cualquier origen y destino,
+      para incluir la consulta a FF02::1:2 desde la link-local.
+   6. UDP 53 hacia 2001:db8:acad:30::10.
+   7. Solicitud de router, por número (ICMPv6 tipo 133): Packet Tracer no tiene la
+      palabra clave `router-solicitation` (ver `docs/limitaciones-packet-tracer.md`).
+   8. Deny final explícito (`deny ipv6 any any`).
+
+   Aplicarla **de entrada** en G0/0/0.40, con `ipv6 traffic-filter`, **antes** de poner la
+   dirección en esa subinterfaz.
+
+   Para agregar una línea antes del deny: quitar el deny, agregar la línea y volver a
+   poner el deny (Packet Tracer no muestra números de secuencia en la ACL6).
+
+   Las líneas 1, 2 y 7 son obligatorias. En IPv6, las reglas implícitas que permiten NS y
+   NA van antes del deny implícito, pero el deny explícito que pide la D23 (para tener
+   contador) las anula. Sin esas líneas, PC-INV no resuelve la dirección MAC de su gateway
+   ni puede pedir el anuncio de router. Los anuncios de router salen del router, así que
+   una ACL de entrada no los filtra.
+3. **DHCPv6 sin estado:**
+   - Un pool por router (`HORIZONTE-V6` en los dos), sin prefijo, con el DNS
+     2001:db8:acad:30::10 y el dominio `horizonte.internal`.
+   - En cada subinterfaz con PCs automáticas (la .10, la .20 y la .40 en R-HQ, y la .50 en
+     R-SUC), asociar el pool como servidor DHCPv6 y activar el flag O
+     (`ipv6 nd other-config-flag`).
+   - La .30 no lo necesita, porque sus dos equipos tienen IPv6 fija.
+4. **OSPFv3:**
+   - Crear el proceso `ipv6 router ospf 1` con el router ID (1.1.1.1 y 2.2.2.2).
+   - Configurar el pasivo por defecto, con G0/0/1 como excepción, **antes** de activar
+     las interfaces.
+   - Activar OSPFv3 en cada interfaz con IPv6, con `ipv6 ospf 1 area 0`. OSPFv3 no usa
+     sentencias `network`: es una diferencia de forma con la D21, no un cambio de
+     criterio.
+   - **Autenticación:** en G0/0/1 de los dos routers, IPsec con MD5, el mismo SPI (256) y
+     la misma clave (32 dígitos hexadecimales). En `docs/credenciales-v2.md` se registra
+     solo la política (tipo, longitud y dónde se usa), igual que con las demás
+     credenciales. La clave no se registra en el repositorio.
+   - **Por comprobar** si Packet Tracer acepta el comando. Si no lo acepta, se documenta
+     como diferencia con la D22 en `docs/limitaciones-packet-tracer.md`, y la vecindad
+     queda sin autenticar.
+5. **ACL6-VTY (R-HQ y R-SUC):**
+   - ACL IPv6 con nombre que permita el origen 2001:db8:acad:30::/64 y termine con un deny
+     final explícito.
+   - Aplicarla en `line vty 0 4` con `ipv6 access-class ... in`. Antes de salir de la
+     línea, revisar con
+     `do show running-config | include line|login|transport|access-class` (el filtro que
+     funcionó en el bloque 7) que siguen `login local`, `transport input ssh` y las dos
+     `access-class`.
+6. **SRV-TI:**
+   - Dirección IPv6 fija, gateway FE80::1 y DNS 2001:db8:acad:30::10.
+   - En Services > DNS, dos registros AAAA (`srv-ti.horizonte.internal` y
+     `www.horizonte.internal`) hacia 2001:db8:acad:30::10.
+   - Los registros A no se tocan.
+7. **PC-TI:** dirección IPv6 fija, gateway FE80::1 y DNS 2001:db8:acad:30::10.
+8. **PCs con DHCP:** cambiar la configuración IPv6 a "Automatic".
+
+**Por comprobar en Packet Tracer** (cada resultado va a `docs/limitaciones-packet-tracer.md`
+si difiere):
+- Que los contadores de las ACLs IPv6 suban en `show ipv6 access-list`.
+- `ipv6 access-class` en las VTY.
+- La autenticación IPsec en OSPFv3.
+- Que la opción "Automatic" de la PC pida el DNS por DHCPv6.
+- Los registros AAAA en el DNS de SRV-TI.
+- `nslookup`, ping, SSH y el navegador con destinos IPv6.
+
+**Riesgo de cortar algo**
+- **IPv4 no se afecta:** OSPFv3, las ACLs IPv6 y la `ipv6 access-class` son independientes
+  de sus equivalentes IPv4. Aun así, se repite una parte de IPv4 al final (verificación).
+- **Invitados sin filtrar:** si la .40 tiene dirección antes de que la ACL esté aplicada,
+  PC-INV puede recibir IPv6 por SLAAC y llegar a toda la red. Por eso el orden de la
+  parte 2 es: primero la ACL y después la dirección. PC-INV queda en "Static" hasta el
+  paso 9.
+- **PC-INV sin gateway IPv6:** si faltan las líneas de NS, NA o RS en la ACL6.
+- **Vecindad OSPFv3:** cae mientras la autenticación está solo en un lado. Esto corta IPv6
+  entre sedes, pero no IPv4.
+- **VTY:** al entrar en las líneas para aplicar la ACL6, se pueden perder líneas sin aviso
+  (bloque 7). Por eso hay que revisar con `do show` antes de salir. La consola no pasa por
+  ninguna ACL.
+
+**Verificación**
+
+| Prueba | Resultado esperado |
+|---|---|
+| `show ipv6 interface brief` en los dos routers | Interfaces de usuarios y G0/0/1 con FE80::1 (R-HQ) o FE80::2 (R-SUC) y su dirección global. La .99, sin IPv6 |
+| `show ipv6 interface G0/0/0.10` | Link-local FE80::1 y el grupo FF02::2, que confirma el enrutamiento IPv6 activo. Después de la parte 3, la línea "Hosts use DHCP to obtain other configuration" (flag O) |
+| `show ipv6 interface G0/0/0.40` | "Inbound access list ACL6-INVITADOS" |
+| `show ipv6 access-list` | Las dos ACL6 con sus líneas. Los contadores se comparan en la fase F |
+| `show ipv6 dhcp pool` | `HORIZONTE-V6` en cada router, con el DNS y el dominio |
+| `show ipv6 ospf neighbor` | Un vecino en FULL por G0/0/1 (2.2.2.2 en R-HQ y 1.1.1.1 en R-SUC) |
+| `show ipv6 protocols` y `show ipv6 ospf interface G0/0/1` | Pasivas por defecto, salvo G0/0/1, y la autenticación, si Packet Tracer la aceptó |
+| `show ipv6 route ospf` | R-HQ aprende 2001:db8:acad:50::/64; R-SUC aprende los prefijos 10, 20, 30 y 40 |
+| `ipconfig /all` en las PCs automáticas | Dirección en su prefijo, gateway FE80::1 (FE80::2 en PC-SUC) y DNS 2001:db8:acad:30::10 |
+| Regresión IPv4: B1.3, B2.5, B3.4, B3.7 y D3.1 de `docs/plan-pruebas-v2.md` | Igual que en la v2 en IPv4 |
+| Fase F completa de `docs/plan-pruebas-v2.md` | Según esa fase |
+
+**Cómo deshacer:**
+- Como no se guarda la configuración hasta verificar, apagar y encender el router desde
+  la pestaña Physical lo devuelve a la v2 en IPv4.
+- Para deshacer solo una parte: quitar la línea con su forma "no". Con
+  `no ipv6 unicast-routing`, el router deja de reenviar IPv6 y de enviar anuncios.
+- En las PCs, volver a la configuración IPv6 "Static" sin dirección.
+- En SRV-TI, borrar los registros AAAA.
 
 ---
 

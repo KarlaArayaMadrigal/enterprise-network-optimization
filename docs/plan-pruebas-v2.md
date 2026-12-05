@@ -200,21 +200,102 @@ Las filas que piden `show running-config` se comprueban con el archivo exportado
 | SW-06 | `show cdp interface` en SW-HQ-2 Fa0/12 | El puerto no aparece |
 | RT-01 | `show ip protocols` | Pasivas por defecto, salvo G0/0/1 |
 | RT-02 | `show ip ospf interface G0/0/1` y `show ip ospf neighbor` | Autenticación message-digest y vecino en FULL |
-| DIS-01 | Fase F (bloque 9) | Pendiente, siguiente versión |
+| DIS-01 | Fase F completa, `show ipv6 interface brief` y `show ipv6 route` en los dos routers | Direcciones del diseño en los routers, SRV-TI y PC-TI; prefijos OSPFv3 aprendidos entre sedes; fallos esperados de la fase F con contador |
 | OP-01 | `show ntp status`, `show logging` y la pestaña SYSLOG de SRV-TI | Sincronizado con 10.10.30.10, marcas de tiempo y mensajes de los 5 equipos |
 | OP-02 | Switches: el export de `configurations/v2/` y, como vista de la CLI, `show interfaces status` (columna Name, cortada a 18 caracteres; el 2960 no tiene `show interfaces description`, limitación comprobada en la fase E). Routers: `show running-config \| include interface\|description` (el ISR4331 no tiene `show interfaces description`, limitación del bloque 2) | Descripciones en todas las interfaces en uso |
 | OP-03 | `show running-config` en SW-HQ-1 | Búsqueda de nombres desactivada |
 | OP-04 | Captura de la pestaña Services de SRV-TI | HTTPS apagado y sin archivos de ejemplo |
 | INFO-01 | `show running-config \| section line vty` en los 5 equipos (si Packet Tracer no acepta `section`, `show running-config` completa). `show line` no existe en el 2960 y, en el ISR4331, la columna AccI no muestra la `access-class` (limitación del bloque 7) | Todas las líneas VTY con la misma configuración |
 
-## Fase F — IPv6 (bloque 9) — pendiente, siguiente versión
+## Fase F — IPv6 (bloque 9)
 
-**Pendiente, siguiente versión** (decisión de Karla del 2026-11-30). El contenido de
-esta fase no cambia.
+Repite en IPv6 las fases A, B y C, y el acceso a las VTY, con las mismas reglas de "Antes
+de empezar":
+- Pérdida inicial: el primer ping puede perder paquetes por la resolución de vecinos.
+- Fallos esperados con tres condiciones. El contador se compara con
+  `show ipv6 access-list` en el router indicado.
 
-Se define cuando se detalle el bloque 9 de `docs/plan-v2.md`. Repetirá en IPv6 las
-pruebas de conectividad de la fase B (incluidos los fallos esperados de Invitados) y el
-acceso a las VTY.
+Los valores de hop limit (el "TTL" de IPv6) de las respuestas no se comprobaron en este
+proyecto. Se anotan, pero no son criterio de éxito.
+
+`IP6-ADM`, `IP6-VEN`, `IP6-INV` e `IP6-SUC` son las direcciones globales obtenidas en la
+F0.
+
+**Fallos esperados:** F2.2, F2.5, F2.6, F3.7, F4.4 y F5.3, que son los equivalentes de
+B2.2, B2.5, B2.6, B3.7 y C4.4, más SSH por IPv6 desde una VLAN distinta de la 30. Un
+éxito en cualquiera de ellas es un defecto. B4.3 a B4.5 no tienen equivalente, porque la
+VLAN 99 no lleva IPv6.
+
+### F0. Asignación
+
+| # | PC | Prefijo esperado | Gateway | DNS | Dirección obtenida | ¿OK? |
+|---|---|---|---|---|---|---|
+| F0.1 | PC-ADM | 2001:db8:acad:10::/64 (SLAAC) | FE80::1 | 2001:db8:acad:30::10 | | |
+| F0.2 | PC-VEN | 2001:db8:acad:20::/64 (SLAAC) | FE80::1 | 2001:db8:acad:30::10 | | |
+| F0.3 | PC-INV | 2001:db8:acad:40::/64 (SLAAC) | FE80::1 | 2001:db8:acad:30::10 | | |
+| F0.4 | PC-SUC | 2001:db8:acad:50::/64 (SLAAC) | FE80::2 | 2001:db8:acad:30::10 | | |
+| F0.5 | PC-TI | 2001:db8:acad:30::11 (fija) | FE80::1 | 2001:db8:acad:30::10 | | |
+
+Comprobación en los equipos: `ipconfig /all` en cada PC, y `show ipv6 dhcp pool` en los
+dos routers. Si Packet Tracer lo muestra, el contador de clientes.
+
+### F1. Gateway local
+
+| # | Origen | Destino | Esperado | Obtenido |
+|---|---|---|---|---|
+| F1.1 | PC-ADM | 2001:db8:acad:10::1 | Éxito | |
+| F1.2 | PC-VEN | 2001:db8:acad:20::1 | Éxito | |
+| F1.3 | PC-INV | 2001:db8:acad:40::1 | Éxito. La ACL6 permite el eco hacia su gateway | |
+| F1.4 | PC-SUC | 2001:db8:acad:50::1 | Éxito | |
+
+### F2. Entre VLANs en la sede central
+
+| # | Origen | Destino | Esperado | Contador / control | Obtenido |
+|---|---|---|---|---|---|
+| F2.1 | PC-ADM | IP6-VEN | Éxito | — | |
+| F2.2 | PC-VEN | IP6-INV | ✖ Falla: la respuesta se bloquea al entrar por la .40 | ACL6-INVITADOS (R-HQ) / F1.3 | |
+| F2.3 | PC-ADM | 2001:db8:acad:30::10 | Éxito | — | |
+| F2.4 | PC-VEN | 2001:db8:acad:30::10 | Éxito | — | |
+| F2.5 | PC-INV | 2001:db8:acad:30::10 | ✖ Falla | ACL6-INVITADOS (R-HQ) / F2.3 | |
+| F2.6 | PC-INV | IP6-ADM | ✖ Falla | ACL6-INVITADOS (R-HQ) / F3.4 | |
+
+### F3. Entre sedes
+
+| # | Origen | Destino | Esperado | Contador / control | Obtenido |
+|---|---|---|---|---|---|
+| F3.1 | PC-SUC | 2001:db8:acad:ff::2 | Éxito | — | |
+| F3.2 | PC-SUC | 2001:db8:acad:ff::1 | Éxito | — | |
+| F3.3 | PC-SUC | 2001:db8:acad:30::10 | Éxito | — | |
+| F3.4 | PC-SUC | IP6-ADM | Éxito | — | |
+| F3.5 | PC-ADM | IP6-SUC | Éxito | — | |
+| F3.6 | PC-VEN | IP6-SUC | Éxito | — | |
+| F3.7 | PC-INV | IP6-SUC | ✖ Falla | ACL6-INVITADOS (R-HQ) / F3.6 | |
+
+### F4. DNS y web en IPv6
+
+| # | Origen | Qué hacer | Esperado | Obtenido |
+|---|---|---|---|---|
+| F4.1 | PC-ADM | `nslookup www.horizonte.internal` | Responde 2001:db8:acad:30::10 (registro AAAA). Si Packet Tracer muestra solo el registro A, se anota como limitación | |
+| F4.2 | PC-ADM | Web Browser → `http://[2001:db8:acad:30::10]` | Carga la página de SRV-TI | |
+| F4.3 | PC-INV | `nslookup www.horizonte.internal`, comparando `show ipv6 access-list` antes y después | Resuelve. Si sube la línea de UDP 53 de la ACL6, la consulta fue por IPv6; si no sube, fue por IPv4 y se anota | |
+| F4.4 | PC-INV | Web Browser → `http://[2001:db8:acad:30::10]` | ✖ No carga. Contador: ACL6-INVITADOS (R-HQ). Control: F4.2 | |
+
+### F5. Acceso a las VTY por IPv6
+
+| # | Origen | Qué hacer | Esperado | Obtenido |
+|---|---|---|---|---|
+| F5.1 | PC-TI | `ssh -l karaya 2001:db8:acad:30::1` | Pide contraseña y entra | |
+| F5.2 | PC-TI | `ssh -l karaya 2001:db8:acad:50::1` | Pide contraseña y entra en R-SUC | |
+| F5.3 | PC-ADM | `ssh -l karaya 2001:db8:acad:10::1` | ✖ Rechazado. Contador: deny final de ACL6-VTY (R-HQ). Control: F5.1 | |
+
+### F6. Comprobación en los routers (DIS-01)
+
+| Comando | Resultado esperado |
+|---|---|
+| `show ipv6 interface brief` | Direcciones del diseño; la .99, sin IPv6 |
+| `show ipv6 route` | Prefijos conectados y los de la otra sede por OSPFv3 |
+| `show ipv6 ospf neighbor` | Vecino en FULL |
+| `show ipv6 access-list` | Contadores de los deny finales subiendo en los fallos esperados |
 
 ## Cómo diagnosticar un fallo inesperado en la v2
 
